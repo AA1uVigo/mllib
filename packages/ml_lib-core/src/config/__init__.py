@@ -5,6 +5,7 @@ from .config_schema import (
 from .config_loader import ConfigLoader
 from .config_spliter import SplitConfig, SPLITTER_REGISTRY
 from .config_process import InputConfig, StepConfig, ProcessConfig
+from .config_model import ModelConfig, MODEL_REGISTRY
 
 
 __all__=[
@@ -14,5 +15,6 @@ __all__=[
     "StepConfig",
     "ProcessConfig",
     "SplitConfig",
-    "ConfigLoader"
+    "ConfigLoader",
+    "ModelConfig"
 ]

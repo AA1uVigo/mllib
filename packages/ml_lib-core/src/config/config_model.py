@@ -13,4 +13,5 @@ class ModelConfig(BaseConfig):
     model_params: Dict[str, Any]
     input_variables: List[str]
     pred_variables: List[str]
+    fit_sets: List[str]
     family_name: ClassVar[str] = "models"
