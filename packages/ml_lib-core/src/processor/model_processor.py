@@ -6,9 +6,9 @@ import pandas as pd
 import numpy as np
 
 from .processor_base import ElementalProcessor
-from ..config import ModelConfig
+from ..config import ModelConfig, MODEL_REGISTRY
 from ..data import DatasetStructure
-from ..models import BasePredictor
+from ..models import BasePredictor, LinearRegressionPredictor
 
 class BaseFitter(ElementalProcessor):
     def __init__(self, config: ModelConfig, dataset_structure: DatasetStructure) -> None:
@@ -23,3 +23,23 @@ class BaseFitter(ElementalProcessor):
         input_dataset = pd.concat([data[0][1][subsplit] for subsplit in self.config.fit_sets])
 
         return self.fit(input_dataset)
+
+@MODEL_REGISTRY.register
+class LinearRegressionFitter(BaseFitter):
+    name = "linear_regression"
+
+    def __init__(self, config: ModelConfig, dataset_structure: DatasetStructure) -> None:
+        super().__init__(config, dataset_structure)
+
+    def fit(self, data: DataFrame) -> BasePredictor:
+        x = data[self.config.input_variables].to_numpy()
+        y = data[self.config.pred_variables].to_numpy().T
+
+        x_bias = np.hstack((np.ones((x.shape[0], 1)), x))
+
+        weights, _, _, _ = np.linalg.lstsq(x_bias, y)
+
+        return LinearRegressionPredictor(self.config, weights)
+
+
+

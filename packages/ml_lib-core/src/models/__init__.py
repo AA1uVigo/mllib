@@ -1,6 +1,6 @@
-from .models_base import BaseFitter, BasePredictor
+from .models_base import BasePredictor, LinearRegressionPredictor
 
 __all__=[
-    "BaseFitter",
-    "BasePredictor"
+    "BasePredictor",
+    "LinearRegressionPredictor"
 ]
