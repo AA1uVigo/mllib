@@ -1,7 +1,7 @@
 import os
 
 from dataclasses import dataclass, field
-from typing import List, Dict
+from typing import Dict
 
 @dataclass
 class DatasetStructure:
@@ -26,16 +26,3 @@ class DatasetStructure:
     def add_subsplits(self, splits_dev: dict, splits_tst: dict) -> None:
         self.dev_subsplit_list = {name: os.path.join(self.dev_subsplit, name) for name in splits_dev.keys()}
         self.tst_subsplit_list = {name: os.path.join(self.tst_subsplit, name) for name in splits_tst.keys()}
-
-@dataclass
-class MetadataStructure:
-    name       : str
-    description: str
-    source     : str
-    last_update: str
-    variables  : Dict[str, str]
-    labels     : List[str]
-    features   : List[str] = field(init=False)
-
-    def __post_init__(self) -> None:
-        self.features = [var for var in self.variables if var not in self.labels]
