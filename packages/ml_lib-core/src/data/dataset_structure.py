@@ -12,6 +12,7 @@ class DatasetStructure:
     dev_subsplit     : str = field(init=False)
     tst_subsplit     : str = field(init=False)
     metadata         : str = field(init=False)
+    fitted_models    : str = field(init=False)
     dev_subsplit_list: Dict[str, str] = field(default_factory=dict)
     tst_subsplit_list: Dict[str, str] = field(default_factory=dict)
 
@@ -22,6 +23,7 @@ class DatasetStructure:
         self.dev_subsplit  = os.path.join(self.dev_split, "subsplits")
         self.tst_subsplit  = os.path.join(self.tst_split, "subsplits")
         self.metadata      = os.path.join(self.root_dir, "metadata")
+        self.fitted_models = os.path.join(self.root_dir, "models")
 
     def add_subsplits(self, splits_dev: dict, splits_tst: dict) -> None:
         self.dev_subsplit_list = {name: os.path.join(self.dev_subsplit, name) for name in splits_dev.keys()}

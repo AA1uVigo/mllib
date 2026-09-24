@@ -1,10 +1,13 @@
 import os
+import json
 
 from typing import List
+from dataclasses import asdict
 
 from ..config import ConfigLoader, SourceData, InputConfig
 from .dataset_structure import DatasetStructure
 from ..processor import LinearProcessor
+from ..models import BasePredictor
 
 class DatasetManager:
     def __init__(self, config_path: str, output_dir: str) -> None:
@@ -24,6 +27,7 @@ class DatasetManager:
         for subsplit_dir in self.dataset_structure.tst_subsplit_list.values():
             os.makedirs(subsplit_dir, exist_ok=True)
         os.makedirs(self.dataset_structure.metadata, exist_ok=True)
+        os.makedirs(self.dataset_structure.fitted_models, exist_ok=True)
 
     def link_dataset(self) -> None:
         file_name = os.path.basename(self.source_config.path)
@@ -87,3 +91,10 @@ class DatasetManager:
 
     def get_dev_split_fraction(self) -> float:
         return self.split_config.dev_split_fraction
+
+    def save_model(self, predictor: BasePredictor, id: str) -> None:
+        predictor_attributes = vars(predictor)
+        predictor_attributes["config"] = asdict(predictor_attributes["config"])
+
+        with open(self.dataset_structure.fitted_models + id) as file:
+            json.dump(predictor_attributes, file)
