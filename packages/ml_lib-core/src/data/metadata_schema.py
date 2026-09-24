@@ -8,7 +8,11 @@ class MetadataStructure:
     name       : str
     description: str
     source     : str
+    config_file: str
     structure  : DatasetStructure
+    dev_subsplit_fraction: float
+    dev_subsplits: Dict[str, float]
+    tst_subsplits: Dict[str, float]
     last_update: str
     variables  : Dict[str, str]
     labels     : List[str]

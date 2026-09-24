@@ -8,17 +8,7 @@ class MetadataLoader:
         with open(metadata_path, "r") as file:
             metadata = json.load(file)["metadata"]["structure"]
         try:
-            return DatasetStructure(
-                root_dir = metadata["root_dir"],
-                original_data = metadata["original_data"],
-                dev_split = metadata["dev_split"],
-                tst_split = metadata["tst_split"],
-                dev_subsplit = metadata["dev_subsplit"],
-                tst_subsplit = metadata["tst_subsplit"],
-                metadata = metadata["metadata"],
-                dev_subsplit_list = metadata["dev_subsplit_list"],
-                tst_subsplit_list = metadata["tst_subsplit_list"]
-            )
+            return DatasetStructure(**metadata)
         except:
            print("Error loading dataset structure from metadata file:", metadata_path) 
 
@@ -27,16 +17,9 @@ class MetadataLoader:
 
         with open(metadata_path, "r") as file:
             metadata = json.load(file)["metadata"]
+
+        metadata["structure"] = dataset_structure
         try:
-            return MetadataStructure(
-                name = metadata["name"],
-                description = metadata["description"],
-                source = metadata["path"],
-                structure = dataset_structure,
-                last_update = metadata["last_update"],
-                variables = metadata["data_types"],
-                labels = metadata["labels"],
-                features = metadata["features"]
-            )
+            return MetadataStructure(**metadata)
         except:
            print("Error loading metadata from metadata file:", metadata_path) 

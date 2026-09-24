@@ -15,7 +15,7 @@ class ElementalProcessor(ABC):
     def step(self):
         raise NotImplementedError("Subclasses must implement the process method.")
 
-class Processor(ABC):
+class Processor():
     def __init__(self, process_config: ProcessConfig, dataset_structure: DatasetStructure):
         self.process_config = process_config
         self.dataset_structure = dataset_structure

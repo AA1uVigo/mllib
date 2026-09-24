@@ -1,6 +1,8 @@
 import os
 
-from ..config import ConfigLoader
+from typing import List
+
+from ..config import ConfigLoader, SourceData, InputConfig
 from .dataset_structure import DatasetStructure
 from ..processor import LinearProcessor
 
@@ -33,6 +35,49 @@ class DatasetManager:
         process_config = ConfigLoader.get_split_process_config(self.config_path)
         split_processor = LinearProcessor(process_config, self.dataset_structure)
         split_processor.process()
+
+    def get_subsplit_source(self, subsplit_name: str, transform: str) -> SourceData:
+        if subsplit_name is "dev":
+            return SourceData(
+                path=self.dataset_structure.dev_split + f"/{transform}.csv",
+                name="dev",
+                description=f"dev set of {self.source_config.name}",
+                data_types=self.source_config.data_types
+            )
+
+        elif subsplit_name is "test":
+            return SourceData(
+                path=self.dataset_structure.tst_split + f"/{transform}.csv",
+                name="test",
+                description=f"test set of {self.source_config.name}",
+                data_types=self.source_config.data_types
+            )
+
+        elif subsplit_name in self.dataset_structure.dev_subsplit_list.keys():
+            return SourceData(
+                path=self.dataset_structure.dev_subsplit_list[subsplit_name] + f"/{transform}.csv",
+                name=subsplit_name,
+                description=f"{subsplit_name} set of {self.source_config.name}",
+                data_types=self.source_config.data_types
+            )
+
+        elif subsplit_name in self.dataset_structure.tst_subsplit_list.keys():
+            return SourceData(
+                path=self.dataset_structure.tst_subsplit_list[subsplit_name] + f"/{transform}.csv",
+                name=subsplit_name,
+                description=f"{subsplit_name} set of {self.source_config.name}",
+                data_types=self.source_config.data_types
+            )
+
+    def get_input_config(self, subsplit_name: str, transform:str, labels: List[str], features: List[str]) -> InputConfig:
+        return InputConfig(
+            source_data=self.get_subsplit_source(
+                subsplit_name=subsplit_name,
+                transform=transform
+            ),
+            labels=labels,
+            features=features
+        )
 
     def get_dataset_name(self) -> str:
         return self.source_config.name
