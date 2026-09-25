@@ -17,7 +17,7 @@ class BasePredictor(ABC):
         raise NotImplementedError("The predict method must be implemented in the subclass.")
 
 class LinearRegressionPredictor(BasePredictor):
-    def __inti__(self, config: ModelConfig, weights: NDArray[np.floating]) -> None:
+    def __init__(self, config: ModelConfig, weights: NDArray[np.floating]) -> None:
         super().__init__(config)
         self.weights = weights
 
@@ -28,10 +28,10 @@ class LinearRegressionPredictor(BasePredictor):
         column_names = [name + "_prediction" for name in self.config.pred_variables]
         prediction = DataFrame(x_bias @ self.weights, columns=column_names)
 
-        return pd.concat([data, prediction])
+        return pd.concat([data, prediction], axis=1)
 
 class LinearClassificationPredictor(BasePredictor):
-    def __inti__(self, config: ModelConfig, weights: NDArray[np.floating], class_names: Dict[str, List[str]]) -> None:
+    def __init__(self, config: ModelConfig, weights: NDArray[np.floating], class_names: Dict[str, List[str]]) -> None:
         super().__init__(config)
         self.weights = weights
         self.class_names = class_names
@@ -47,8 +47,8 @@ class LinearClassificationPredictor(BasePredictor):
 
         for label, class_names in self.class_names.items():
             prediction_array = prediction_one_hot[class_names].to_numpy()
-            prediction_dict[label + "_prediction"] = np.array(class_names)[np.armax(prediction_array, axis=1).T].to_list()
+            prediction_dict[label + "_prediction"] = np.array(class_names)[np.argmax(prediction_array, axis=1).T].to_list()
 
         prediction_class_name = DataFrame(prediction_dict)
        
-        return pd.concat([data, prediction_one_hot, prediction_class_name])
+        return pd.concat([data, prediction_one_hot, prediction_class_name], axis=1)

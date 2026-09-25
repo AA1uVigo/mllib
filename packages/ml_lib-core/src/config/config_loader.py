@@ -75,7 +75,7 @@ class ConfigLoader:
             ]
         )
 
-    def get_models_config(config_path: str) -> Dict[ModelConfig]:
+    def get_models_config(config_path: str) -> Dict[str, ModelConfig]:
         with open(config_path, 'r') as file:
             config_dict = json.load(file)["general_config"]["model_config"]
 
@@ -86,8 +86,10 @@ class ConfigLoader:
 
     def get_metadata(config_path: str, dataset_structure: DatasetStructure) -> MetadataStructure:
         with open(config_path, 'r') as file:
-            source_dict = json.load(file)["general_config"]["data_config"]["source"]
-            split_dict = json.load(file)["general_config"]["data_config"]["splits"]
+            data_config_dict = json.load(file)["general_config"]["data_config"]
+
+        source_dict = data_config_dict["source"]
+        split_dict = data_config_dict["splits"]
 
         try:
             return MetadataStructure(
@@ -96,13 +98,13 @@ class ConfigLoader:
                 source = source_dict["path"],
                 config_file = config_path,
                 structure = dataset_structure,
-                dev_subsplit_fraction = split_dict["dev_subsplit_fraction"],
+                dev_subsplit_fraction = split_dict["dev_split_fraction"],
                 dev_subsplits = split_dict["dev_subsplits"],
                 tst_subsplits = split_dict["tst_subsplits"],
-                last_update = datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
                 variables=source_dict["data_types"],
-                labels=source_dict["labels"],
-                features=source_dict["features"]
+                labels=data_config_dict["labels"],
+                features=data_config_dict["features"],
+                last_update = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             )
 
         except:

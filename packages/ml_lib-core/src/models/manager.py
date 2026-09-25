@@ -16,9 +16,10 @@ class ModelManager:
     def get_model_process_config(self, source_data: SourceData, model_name: str) -> ProcessConfig:
         model_config = self.get_model_config(model_name)
         input_config = InputConfig(
+            name = f"Input for {model_name} fit",
             source_data=source_data,
-            labels=self.model_config[model_name].input_variables,
-            features=self.model_config[model_name].pred_variables
+            labels=self.model_config[model_name].pred_variables,
+            features=self.model_config[model_name].input_variables
         )
 
         return ProcessConfig(
@@ -45,6 +46,5 @@ class ModelManager:
             self.get_model_process_config(
                 source_data=source_data,
                 model_name=model_name
-                ),
-            dataset_structure=dataset_structure
+                )
         )

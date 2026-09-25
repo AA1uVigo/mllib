@@ -9,7 +9,6 @@ InstanceGenerator().add_registry(MODEL_REGISTRY)
 
 @dataclass
 class ModelConfig(BaseConfig):
-    model_type: str
     model_params: Dict[str, Any]
     input_variables: List[str]
     pred_variables: List[str]

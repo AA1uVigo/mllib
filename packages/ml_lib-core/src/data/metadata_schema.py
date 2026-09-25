@@ -13,10 +13,10 @@ class MetadataStructure:
     dev_subsplit_fraction: float
     dev_subsplits: Dict[str, float]
     tst_subsplits: Dict[str, float]
-    last_update: str
     variables  : Dict[str, str]
     labels     : List[str]
-    features   : List[str] = field(init=False)
+    features   : List[str]
+    last_update: str = "Not created yet"
 
-    def __post_init__(self) -> None:
-        self.features = [var for var in self.variables if var not in self.labels]
+#    def __post_init__(self) -> None:
+#        self.features = [var for var in self.variables if var not in self.labels]

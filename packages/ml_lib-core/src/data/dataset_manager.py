@@ -1,5 +1,7 @@
 import os
 import json
+import numpy as np
+import pandas as pd
 
 from typing import Tuple, List, Dict
 from dataclasses import asdict
@@ -112,6 +114,19 @@ class DatasetManager:
     def save_model(self, predictor: BasePredictor, id: str) -> None:
         predictor_attributes = vars(predictor)
         predictor_attributes["config"] = asdict(predictor_attributes["config"])
+        predictor_attributes = convert_arrays_to_lists(predictor_attributes)
 
-        with open(self.dataset_structure.fitted_models + id) as file:
-            json.dump(predictor_attributes, file)
+        with open(self.dataset_structure.fitted_models + id, "w") as file:
+            json.dump(predictor_attributes, file, indent=4, ensure_ascii=True)
+
+def convert_arrays_to_lists(data):
+    if isinstance(data, dict):
+        return {k: convert_arrays_to_lists(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [convert_arrays_to_lists(item) for item in data]
+    elif isinstance(data, np.ndarray):
+        return data.tolist()
+    elif isinstance(data, pd.arrays.StringArray):
+        return data.tolist()
+    else:
+        return data
