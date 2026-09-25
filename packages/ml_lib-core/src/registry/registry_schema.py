@@ -20,10 +20,10 @@ class Registry(Generic[ElementType]):
             return cls
         return deco
 
-    def create(self, config: BaseConfig, dataset_structure: DatasetStructure) -> ElementType:
+    def create(self, config: BaseConfig) -> ElementType:
         if config.name not in self:
             pass
-        return self._items[config.name](config, dataset_structure)
+        return self._items[config.name](config)
 
     def names(self) -> List[str]:
         return sorted(self._items)
@@ -40,8 +40,8 @@ class InstanceGenerator:
     def add_registry(self, registry: Registry) -> None:
         self.registries[registry.family_name] = registry
 
-    def create_instance(self, config: BaseConfig, dataset_structure: DatasetStructure) -> ElementType:
+    def create_instance(self, config: BaseConfig) -> ElementType:
         if config.family_name not in self.registries:
             pass
         registry = self.registries[config.family_name]
-        return registry.create(config, dataset_structure)
+        return registry.create(config)

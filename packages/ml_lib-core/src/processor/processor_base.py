@@ -2,23 +2,22 @@ from abc import ABC, abstractmethod
 import multiprocessing as mp
 import pandas as pd
 
-from ..data import DatasetStructure
+from typing import Any
+
 from ..config import BaseConfig, InputConfig, ProcessConfig
 from ..registry import InstanceGenerator
 
 class ElementalProcessor(ABC):
-    def __init__(self, config: BaseConfig, dataset_structure: DatasetStructure):
+    def __init__(self, config: BaseConfig):
         self.config = config
-        self.dataset_structure = dataset_structure
 
     @abstractmethod
     def step(self):
         raise NotImplementedError("Subclasses must implement the process method.")
 
 class Processor():
-    def __init__(self, process_config: ProcessConfig, dataset_structure: DatasetStructure):
+    def __init__(self, process_config: ProcessConfig):
         self.process_config = process_config
-        self.dataset_structure = dataset_structure
         self.started = False
 
     @abstractmethod
@@ -41,8 +40,8 @@ class Processor():
         raise NotImplementedError("Subclasses must implement the process method.")
 
 class LinearProcessor(Processor):
-    def __init__(self, process_config: ProcessConfig, dataset_structure: DatasetStructure):
-        super().__init__(process_config, dataset_structure)
+    def __init__(self, process_config: ProcessConfig):
+        super().__init__(process_config)
 
     def _lazy_execute(self):
         aux = self.data.copy()
@@ -54,7 +53,7 @@ class LinearProcessor(Processor):
     def _subprocess(self):
         pass
 
-    def process(self, lazy=False):
+    def process(self, lazy=False) -> Any:
         if lazy and not self.started:
             return self._lazy_execute()
 
@@ -64,7 +63,7 @@ class LinearProcessor(Processor):
             if isinstance(step_config[0].process_config, InputConfig):
                 input_file = step_config[0].process_config.source_data.path
                 output_config = step_config[1]
-                self.linear_process = [InstanceGenerator().create_instance(output_config.process_config, self.dataset_structure)]
+                self.linear_process = [InstanceGenerator().create_instance(output_config.process_config)]
 
                 with open(input_file, 'r') as file:
                     self.data = pd.read_csv(file)
@@ -79,10 +78,12 @@ class LinearProcessor(Processor):
                 new_output_config = step_config[1]
 
                 if input_config.name == new_output_config.name:
-                    self.linear_process.append(InstanceGenerator().create_instance(new_output_config.process_config, self.dataset_structure))
+                    self.linear_process.append(InstanceGenerator().create_instance(new_output_config.process_config))
                     output = self.linear_process[-1].step(output)
                     process_config.pop(i)
                     break
 
         if lazy:
             self.started = True
+
+        return output

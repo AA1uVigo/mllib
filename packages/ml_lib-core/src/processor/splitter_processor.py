@@ -9,9 +9,8 @@ from ..config import SplitConfig, SPLITTER_REGISTRY
 from ..processor import ElementalProcessor
 
 class BaseSplitter(ElementalProcessor):
-    def __init__(self, config: SplitConfig, dataset_structure: DatasetStructure) -> None:
-        super().__init__(config, dataset_structure)
-        dataset_structure.add_subsplits(config.dev_subsplits, config.tst_subsplits)
+    def __init__(self, config: SplitConfig) -> None:
+        super().__init__(config)
 
     @abstractmethod
     def split(self, data: DataFrame) -> Tuple[Tuple[DataFrame, List[DataFrame]], Tuple[DataFrame, List[DataFrame]]]:
@@ -22,25 +21,13 @@ class BaseSplitter(ElementalProcessor):
         pass
 
     def step(self, data: DataFrame) -> Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]:
-        splits = self.split(data)
-        with open(self.dataset_structure.dev_split + "/base.csv", "w") as file:
-            splits[0][0].to_csv(file, index=False)
-        with open(self.dataset_structure.tst_split + "/base.csv", "w") as file:
-            splits[1][0].to_csv(file, index=False)
-
-        for name, subsplit_data in splits[0][1].items():
-            with open(self.dataset_structure.dev_subsplit_list[name] + "/base.csv", "w") as file:
-                subsplit_data.to_csv(file)
-        for name, subsplit_data in splits[1][1].items():
-            with open(self.dataset_structure.tst_subsplit_list[name] + "/base.csv", "w") as file:
-                subsplit_data.to_csv(file)
-        return splits
+        return self.split(data)
 
 @SPLITTER_REGISTRY.register()
 class RandomSplitter(BaseSplitter):
     name = "random"
-    def __init__(self, split_config: SplitConfig, dataset_structure: DatasetStructure) -> None:
-        super().__init__(split_config, dataset_structure)
+    def __init__(self, split_config: SplitConfig) -> None:
+        super().__init__(split_config)
 
     def split(self, data: DataFrame) -> Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]:
         dev_fraction = self.config.dev_split_fraction

@@ -1,8 +1,9 @@
 import os
 import json
 
-from typing import List
+from typing import Tuple, List, Dict
 from dataclasses import asdict
+from pandas import DataFrame
 
 from ..config import ConfigLoader, SourceData, InputConfig
 from .dataset_structure import DatasetStructure
@@ -37,11 +38,11 @@ class DatasetManager:
 
     def create_dataset(self) -> None:
         process_config = ConfigLoader.get_split_process_config(self.config_path)
-        split_processor = LinearProcessor(process_config, self.dataset_structure)
-        split_processor.process()
+        split_processor = LinearProcessor(process_config)
+        self.save_splits(split_processor.process())
 
     def get_subsplit_source(self, subsplit_name: str, transform: str) -> SourceData:
-        if subsplit_name is "dev":
+        if subsplit_name == "dev":
             return SourceData(
                 path=self.dataset_structure.dev_split + f"/{transform}.csv",
                 name="dev",
@@ -49,7 +50,7 @@ class DatasetManager:
                 data_types=self.source_config.data_types
             )
 
-        elif subsplit_name is "test":
+        elif subsplit_name == "test":
             return SourceData(
                 path=self.dataset_structure.tst_split + f"/{transform}.csv",
                 name="test",
@@ -83,6 +84,9 @@ class DatasetManager:
             features=features
         )
 
+    def get_dataset_structure(self) -> DatasetStructure:
+        return self.dataset_structure
+
     def get_dataset_name(self) -> str:
         return self.source_config.name
 
@@ -91,6 +95,19 @@ class DatasetManager:
 
     def get_dev_split_fraction(self) -> float:
         return self.split_config.dev_split_fraction
+
+    def save_splits(self, splits: Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]):
+        with open(self.dataset_structure.dev_split + "/base.csv", "w") as file:
+            splits[0][0].to_csv(file, index=False)
+        with open(self.dataset_structure.tst_split + "/base.csv", "w") as file:
+            splits[1][0].to_csv(file, index=False)
+
+        for name, subsplit_data in splits[0][1].items():
+            with open(self.dataset_structure.dev_subsplit_list[name] + "/base.csv", "w") as file:
+                subsplit_data.to_csv(file)
+        for name, subsplit_data in splits[1][1].items():
+            with open(self.dataset_structure.tst_subsplit_list[name] + "/base.csv", "w") as file:
+                subsplit_data.to_csv(file)
 
     def save_model(self, predictor: BasePredictor, id: str) -> None:
         predictor_attributes = vars(predictor)
