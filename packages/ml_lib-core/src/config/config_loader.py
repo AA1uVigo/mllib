@@ -87,7 +87,6 @@ class ConfigLoader:
         predictor = InstanceGenerator.create_instance(model_config).predictor
         return predictor(model_config, configs["args"])
 
-
     def get_metadata(config_path: str, dataset_structure: DatasetStructure) -> MetadataStructure:
         with open(config_path, 'r') as file:
             data_config_dict = json.load(file)["general_config"]["data_config"]

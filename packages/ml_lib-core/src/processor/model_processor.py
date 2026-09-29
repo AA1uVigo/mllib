@@ -68,3 +68,4 @@ class LinearClassificationFitter(BaseFitter):
         }
 
         return self.predictor(self.config, args)
+

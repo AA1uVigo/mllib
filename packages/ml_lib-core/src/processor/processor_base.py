@@ -4,7 +4,7 @@ import pandas as pd
 
 from typing import Any
 
-from ..config import BaseConfig, InputConfig, ProcessConfig
+from ..config import BaseConfig, SourceData, SourceModel, InputConfig, ProcessConfig, ConfigLoader
 from ..registry import InstanceGenerator
 
 class ElementalProcessor(ABC):
@@ -65,8 +65,12 @@ class LinearProcessor(Processor):
                 output_config = step_config[1]
                 self.linear_process = [InstanceGenerator().create_instance(output_config.process_config)]
 
-                with open(input_file, 'r') as file:
-                    self.data = pd.read_csv(file)
+                if isinstance(step_config[0].process_config.source_data, SourceData):
+                    with open(input_file, 'r') as file:
+                        self.data = pd.read_csv(file)
+
+                elif isinstance(step_config[0].process_config.source_data, SourceModel):
+                    self.data = ConfigLoader.recover_model_predictor(input_file)
 
                 output = self.linear_process[-1].step(self.data)
                 process_config.pop(i)
