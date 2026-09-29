@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any, Dict, List, ClassVar
 
-from .config_schema import BaseConfig
+from .config_schema import BaseConfig, Source
 from ..registry import Registry, InstanceGenerator
 
 MODEL_REGISTRY = Registry("models")
@@ -14,3 +14,7 @@ class ModelConfig(BaseConfig):
     pred_variables: List[str]
     fit_sets: List[str]
     family_name: ClassVar[str] = "models"
+
+@dataclass
+class SourceModel(Source):
+    pass

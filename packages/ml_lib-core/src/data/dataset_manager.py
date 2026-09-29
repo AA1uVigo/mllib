@@ -49,7 +49,9 @@ class DatasetManager:
                 path=self.dataset_structure.dev_split + f"/{transform}.csv",
                 name="dev",
                 description=f"dev set of {self.source_config.name}",
-                data_types=self.source_config.data_types
+                data_types=self.source_config.data_types,
+                labels=self.source_config.labels,
+                features=self.source_config.features
             )
 
         elif subsplit_name == "test":
@@ -57,7 +59,9 @@ class DatasetManager:
                 path=self.dataset_structure.tst_split + f"/{transform}.csv",
                 name="test",
                 description=f"test set of {self.source_config.name}",
-                data_types=self.source_config.data_types
+                data_types=self.source_config.data_types,
+                labels=self.source_config.labels,
+                features=self.source_config.features
             )
 
         elif subsplit_name in self.dataset_structure.dev_subsplit_list.keys():
@@ -65,7 +69,9 @@ class DatasetManager:
                 path=self.dataset_structure.dev_subsplit_list[subsplit_name] + f"/{transform}.csv",
                 name=subsplit_name,
                 description=f"{subsplit_name} set of {self.source_config.name}",
-                data_types=self.source_config.data_types
+                data_types=self.source_config.data_types,
+                labels=self.source_config.labels,
+                features=self.source_config.features
             )
 
         elif subsplit_name in self.dataset_structure.tst_subsplit_list.keys():
@@ -73,17 +79,17 @@ class DatasetManager:
                 path=self.dataset_structure.tst_subsplit_list[subsplit_name] + f"/{transform}.csv",
                 name=subsplit_name,
                 description=f"{subsplit_name} set of {self.source_config.name}",
-                data_types=self.source_config.data_types
+                data_types=self.source_config.data_types,
+                labels=self.source_config.labels,
+                features=self.source_config.features
             )
 
-    def get_input_config(self, subsplit_name: str, transform:str, labels: List[str], features: List[str]) -> InputConfig:
+    def get_input_config(self, subsplit_name: str, transform:str) -> InputConfig:
         return InputConfig(
             source_data=self.get_subsplit_source(
                 subsplit_name=subsplit_name,
-                transform=transform
+                transform=transform,
             ),
-            labels=labels,
-            features=features
         )
 
     def get_dataset_structure(self) -> DatasetStructure:
@@ -112,12 +118,14 @@ class DatasetManager:
                 subsplit_data.to_csv(file)
 
     def save_model(self, predictor: BasePredictor, id: str) -> None:
-        predictor_attributes = vars(predictor)
-        predictor_attributes["config"] = asdict(predictor_attributes["config"])
-        predictor_attributes = convert_arrays_to_lists(predictor_attributes)
+        predictor_attributes = {
+            "config" : asdict(predictor.config),
+            "args"   : convert_arrays_to_lists(predictor.args_dict)
+        }
+        save_structure = {"fitted_model" : predictor_attributes}
 
-        with open(self.dataset_structure.fitted_models + id, "w") as file:
-            json.dump(predictor_attributes, file, indent=4, ensure_ascii=True)
+        with open(os.path.join(self.dataset_structure.fitted_models, id), "w") as file:
+            json.dump(save_structure, file, indent=4, ensure_ascii=True)
 
 def convert_arrays_to_lists(data):
     if isinstance(data, dict):

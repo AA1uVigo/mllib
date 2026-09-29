@@ -48,8 +48,7 @@ def fit(dataset_dir, model_config, subset, transform, model):
     click.echo(f"Description: {metadata_manager.get_dataset_description()}")
 
     source = dataset_manager.get_subsplit_source(subset, transform)
-    dataset_structure = dataset_manager.get_dataset_structure()
-    fitter = model_manager.get_fitter_processor(source, model, dataset_structure)
+    fitter = model_manager.get_fitter_processor(source, model)
     fitted_model = fitter.process()
-    dataset_manager.save_model(fitted_model, model + "_" + datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    dataset_manager.save_model(fitted_model, model + "_" + datetime.now().strftime('%Y-%m-%d_%H:%M:%S'))
     metadata_manager.save_metadata()

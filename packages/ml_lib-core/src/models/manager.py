@@ -14,14 +14,6 @@ class ModelManager:
             print("Requested model configuration not defined")
 
     def get_model_process_config(self, source_data: SourceData, model_name: str) -> ProcessConfig:
-        model_config = self.get_model_config(model_name)
-        input_config = InputConfig(
-            name = f"Input for {model_name} fit",
-            source_data=source_data,
-            labels=self.model_config[model_name].pred_variables,
-            features=self.model_config[model_name].input_variables
-        )
-
         return ProcessConfig(
             name = "Basic model fit",
             description = f"Process to fit the model {model_name} with source data {source_data.name}.",
@@ -29,19 +21,21 @@ class ModelManager:
             objectives_config = [
                 (
                     StepConfig(
-                        name = "Input Original Dataset",
-                        process_config = input_config
+                        name = f"Input for {source_data.name} dataset",
+                        process_config = InputConfig(
+                            source_data=source_data
+                        )
                     ),
                     StepConfig(
-                        name = "Split Original Dataset",
-                        process_config = model_config,
+                        name = f"Model {model_name} fitter",
+                        process_config = self.get_model_config(model_name),
                         discard_after = False
                     )
                 )
             ]
         )
 
-    def get_fitter_processor(self, source_data: SourceData, model_name: str, dataset_structure: DatasetStructure) -> LinearProcessor:
+    def get_fitter_processor(self, source_data: SourceData, model_name: str) -> LinearProcessor:
         return LinearProcessor(
             self.get_model_process_config(
                 source_data=source_data,

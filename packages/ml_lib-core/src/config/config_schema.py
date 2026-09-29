@@ -1,14 +1,19 @@
 from dataclasses import dataclass
-from typing import Dict
+from typing import List, Dict
 
 @dataclass
-class SourceData:
+class Source:
     path: str
     name: str
     description: str
+
+@dataclass
+class SourceData(Source):
     data_types: Dict[str, str]
+    labels: List[str]
+    features: List[str]
 
 @dataclass
 class BaseConfig:
-    name: str
     family_name: str
+    name: str | None = None

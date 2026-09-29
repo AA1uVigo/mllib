@@ -2,14 +2,12 @@
 from dataclasses import dataclass
 from typing import Tuple, List, ClassVar
 
-from ..config import BaseConfig, SourceData
+from .config_schema import BaseConfig, Source
 
 
 @dataclass
 class InputConfig(BaseConfig):
-    source_data: SourceData
-    labels: List[str]
-    features: List[str]
+    source_data: Source
     family_name: ClassVar[str] = "input_config"
 
 @dataclass
@@ -22,5 +20,5 @@ class StepConfig:
 class ProcessConfig:
     name: str
     description: str
-    source_data: List[SourceData]
+    source_data: List[Source]
     objectives_config: List[Tuple[StepConfig, StepConfig]]

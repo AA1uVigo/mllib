@@ -9,6 +9,8 @@ from .config_spliter import SplitConfig
 from .config_model import ModelConfig
 
 from ..data import DatasetStructure, MetadataStructure
+from ..models import BasePredictor
+from ..registry import InstanceGenerator
 
 class ConfigLoader:
     def get_split_config(config_path: str) -> SplitConfig:
@@ -34,26 +36,20 @@ class ConfigLoader:
         except:
            print("Error loading source configuration from file:", config_path)
 
-    def get_input_config(config_path: str) -> InputConfig:
+    def get_input_data_config(config_path: str) -> InputConfig:
         with open(config_path, 'r') as file:
-            config_dict = json.load(file)["general_config"]["data_config"]
+            source_dict = json.load(file)["general_config"]["data_config"]["source"]
 
         try:
-            source_dict = config_dict["source"]
-            source_data = SourceData(**source_dict)
-
             return InputConfig(
-                name = config_dict["name"],
-                source_data = source_data,
-                labels = config_dict["labels"],
-                features = config_dict["features"]
+                source_data = SourceData(**source_dict),
             )
 
         except:
             print("Error loading input configuration from file:", config_path)
 
     def get_split_process_config(config_path: str) -> ProcessConfig:
-        input_config = ConfigLoader.get_input_config(config_path)
+        input_config = ConfigLoader.get_input_data_config(config_path)
         split_config = ConfigLoader.get_split_config(config_path)
 
         return ProcessConfig(
@@ -78,11 +74,19 @@ class ConfigLoader:
     def get_models_config(config_path: str) -> Dict[str, ModelConfig]:
         with open(config_path, 'r') as file:
             config_dict = json.load(file)["general_config"]["model_config"]
-
         try:
             return {config_key: ModelConfig(**config_value) for config_key, config_value in config_dict.items()}
         except:
             print("Error loading model configuration from file:", config_path)
+
+    def recover_model_predictor(recover_path: str) -> BasePredictor:
+        with open(recover_path, "r") as file:
+            configs = json.load(file)["fitted_model"]
+
+        model_config = ModelConfig(**configs["config"])
+        predictor = InstanceGenerator.create_instance(model_config).predictor
+        return predictor(model_config, configs["args"])
+
 
     def get_metadata(config_path: str, dataset_structure: DatasetStructure) -> MetadataStructure:
         with open(config_path, 'r') as file:
