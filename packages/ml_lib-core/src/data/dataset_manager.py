@@ -1,16 +1,13 @@
 import os
 import json
-import numpy as np
-import pandas as pd
 
-from typing import Tuple, List, Dict
-from dataclasses import asdict
+from typing import Tuple, Dict
 from pandas import DataFrame
+from datetime import datetime
 
 from ..config import ConfigLoader, SourceData, InputConfig
 from .dataset_structure import DatasetStructure
-from ..processor import LinearProcessor
-from ..models import BasePredictor
+from .metadata_schema import MetadataStructure
 
 class DatasetManager:
     def __init__(self, config_path: str, output_dir: str) -> None:
@@ -38,10 +35,6 @@ class DatasetManager:
         if not os.path.exists(new_path):
             os.link(self.source_config.path, new_path)
 
-    def create_dataset(self) -> None:
-        process_config = ConfigLoader.get_split_process_config(self.config_path)
-        split_processor = LinearProcessor(process_config)
-        self.save_splits(split_processor.process())
 
     def get_subsplit_source(self, subsplit_name: str, transform: str) -> SourceData:
         if subsplit_name == "dev":
@@ -92,6 +85,32 @@ class DatasetManager:
             ),
         )
 
+    def get_metadata(self) -> MetadataStructure:
+        with open(self.config_path, 'r') as file:
+            data_config_dict = json.load(file)["general_config"]["data_config"]
+
+        source_dict = data_config_dict["source"]
+        split_dict = data_config_dict["splits"]
+
+        #try:
+        return MetadataStructure(
+            name = source_dict["name"],
+            description = source_dict["description"],
+            source = source_dict["path"],
+            config_file = self.config_path,
+            structure = self.dataset_structure,
+            dev_subsplit_fraction = split_dict["dev_split_fraction"],
+            dev_subsplits = split_dict["dev_subsplits"],
+            tst_subsplits = split_dict["tst_subsplits"],
+            variables=source_dict["data_types"],
+            labels=source_dict["labels"],
+            features=source_dict["features"],
+            last_update = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        )
+
+        #except:
+        #   print("Error loading metadata configuration from file:", self.config_path)
+
     def get_dataset_structure(self) -> DatasetStructure:
         return self.dataset_structure
 
@@ -103,6 +122,13 @@ class DatasetManager:
 
     def get_dev_split_fraction(self) -> float:
         return self.split_config.dev_split_fraction
+
+    def has_metadata(self) -> bool:
+        return os.path.exists(self.dataset_structure.metadata + "/metadata.json")
+
+    def get_metadata_file(self) -> str:
+        return self.dataset_structure.metadata + "/metadata.json"
+
 
     def save_splits(self, splits: Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]):
         with open(self.dataset_structure.dev_split + "/base.csv", "w") as file:
@@ -116,25 +142,3 @@ class DatasetManager:
         for name, subsplit_data in splits[1][1].items():
             with open(self.dataset_structure.tst_subsplit_list[name] + "/base.csv", "w") as file:
                 subsplit_data.to_csv(file)
-
-    def save_model(self, predictor: BasePredictor, id: str) -> None:
-        predictor_attributes = {
-            "config" : asdict(predictor.config),
-            "args"   : convert_arrays_to_lists(predictor.args_dict)
-        }
-        save_structure = {"fitted_model" : predictor_attributes}
-
-        with open(os.path.join(self.dataset_structure.fitted_models, id), "w") as file:
-            json.dump(save_structure, file, indent=4, ensure_ascii=True)
-
-def convert_arrays_to_lists(data):
-    if isinstance(data, dict):
-        return {k: convert_arrays_to_lists(v) for k, v in data.items()}
-    elif isinstance(data, list):
-        return [convert_arrays_to_lists(item) for item in data]
-    elif isinstance(data, np.ndarray):
-        return data.tolist()
-    elif isinstance(data, pd.arrays.StringArray):
-        return data.tolist()
-    else:
-        return data

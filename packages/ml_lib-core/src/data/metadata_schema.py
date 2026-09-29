@@ -1,5 +1,5 @@
 from typing import Dict, List
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .dataset_structure import DatasetStructure
 

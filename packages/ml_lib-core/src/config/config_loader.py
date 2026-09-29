@@ -1,5 +1,4 @@
 from typing import Dict
-from datetime import datetime
 
 import json
 
@@ -7,10 +6,6 @@ from .config_schema import SourceData
 from .config_process import InputConfig, ProcessConfig, StepConfig
 from .config_spliter import SplitConfig
 from .config_model import ModelConfig
-
-from ..data import DatasetStructure, MetadataStructure
-from ..models import BasePredictor
-from ..registry import InstanceGenerator
 
 class ConfigLoader:
     def get_split_config(config_path: str) -> SplitConfig:
@@ -79,36 +74,9 @@ class ConfigLoader:
         except:
             print("Error loading model configuration from file:", config_path)
 
-    def recover_model_predictor(recover_path: str) -> BasePredictor:
+    def recover_model_config(recover_path: str) -> ModelConfig:
         with open(recover_path, "r") as file:
             configs = json.load(file)["fitted_model"]
 
-        model_config = ModelConfig(**configs["config"])
-        predictor = InstanceGenerator.create_instance(model_config).predictor
-        return predictor(model_config, configs["args"])
+        return ModelConfig(**configs["config"]), configs["args"]
 
-    def get_metadata(config_path: str, dataset_structure: DatasetStructure) -> MetadataStructure:
-        with open(config_path, 'r') as file:
-            data_config_dict = json.load(file)["general_config"]["data_config"]
-
-        source_dict = data_config_dict["source"]
-        split_dict = data_config_dict["splits"]
-
-        try:
-            return MetadataStructure(
-                name = source_dict["name"],
-                description = source_dict["description"],
-                source = source_dict["path"],
-                config_file = config_path,
-                structure = dataset_structure,
-                dev_subsplit_fraction = split_dict["dev_split_fraction"],
-                dev_subsplits = split_dict["dev_subsplits"],
-                tst_subsplits = split_dict["tst_subsplits"],
-                variables=source_dict["data_types"],
-                labels=data_config_dict["labels"],
-                features=data_config_dict["features"],
-                last_update = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            )
-
-        except:
-           print("Error loading source configuration from file:", config_path)

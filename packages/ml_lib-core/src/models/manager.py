@@ -1,13 +1,21 @@
-from ..data import DatasetStructure
-from ..config import ConfigLoader, ProcessConfig, StepConfig, SourceData, InputConfig
-from ..processor import LinearProcessor
+import os
+import json
+import numpy as np
+import pandas as pd
+
+from dataclasses import asdict
+
+from ..config import ConfigLoader, ProcessConfig, StepConfig, SourceData, InputConfig, ModelConfig
+from ..processor import LinearProcessor, BasePredictor
+from ..data import DatasetManager
 
 class ModelManager:
-    def __init__(self, config_path: str):
+    def __init__(self, config_path: str, dataset_manager: DatasetManager) -> None:
         self.config_path = config_path
+        self.dataset_manager = dataset_manager
         self.model_config = ConfigLoader.get_models_config(config_path)
 
-    def get_model_config(self, model_name: str):
+    def get_model_config(self, model_name: str) -> ModelConfig:
         try:
             return self.model_config[model_name]
         except:
@@ -42,3 +50,25 @@ class ModelManager:
                 model_name=model_name
                 )
         )
+
+    def save_model(self, predictor: BasePredictor, id: str) -> None:
+        predictor_attributes = {
+            "config" : asdict(predictor.config),
+            "args"   : convert_arrays_to_lists(predictor.args_dict)
+        }
+        save_structure = {"fitted_model" : predictor_attributes}
+
+        with open(os.path.join(self.dataset_manager.dataset_structure.fitted_models, id), "w") as file:
+            json.dump(save_structure, file, indent=4, ensure_ascii=True)
+
+def convert_arrays_to_lists(data):
+    if isinstance(data, dict):
+        return {k: convert_arrays_to_lists(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [convert_arrays_to_lists(item) for item in data]
+    elif isinstance(data, np.ndarray):
+        return data.tolist()
+    elif isinstance(data, pd.arrays.StringArray):
+        return data.tolist()
+    else:
+        return data

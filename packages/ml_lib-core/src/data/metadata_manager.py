@@ -1,23 +1,21 @@
-import os
 import json
 
 from datetime import datetime
 from dataclasses import asdict
 
-from ..config import ConfigLoader
 from .metadata_loader import MetadataLoader
-from .dataset_structure import DatasetStructure
+from .dataset_manager import DatasetManager
 
 class MetadataManager:
-    def __init__(self, config_path: str, dataset_structure: DatasetStructure | None = None) -> None:
-        with open(config_path, "r") as file:
-            input_type = list(json.load(file).keys())[0]
+    def __init__(self, metadata_file : str | None = None, dataset_manager : DatasetManager | None = None) -> None:
+        if metadata_file:
+            self.metadata = MetadataLoader.get_metadata(metadata_file)
 
-        if input_type == "general_config":
-            self.metadata = ConfigLoader.get_metadata(config_path, dataset_structure)
+        elif dataset_manager:
+            self.metadata = dataset_manager.get_metadata()
 
-        elif input_type == "metadata":
-            self.metadata = MetadataLoader.get_metadata(config_path)
+        else:
+            print("No input selected for metadata initialization")
 
     def save_metadata(self):
         self.time_update()

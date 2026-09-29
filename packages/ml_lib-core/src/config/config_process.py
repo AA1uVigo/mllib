@@ -8,6 +8,7 @@ from .config_schema import BaseConfig, Source
 @dataclass
 class InputConfig(BaseConfig):
     source_data: Source
+    name: ClassVar[str] = "input_config"
     family_name: ClassVar[str] = "input_config"
 
 @dataclass

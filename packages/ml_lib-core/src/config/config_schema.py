@@ -16,4 +16,4 @@ class SourceData(Source):
 @dataclass
 class BaseConfig:
     family_name: str
-    name: str | None = None
+    name: str

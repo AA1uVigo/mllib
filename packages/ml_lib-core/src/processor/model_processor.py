@@ -2,12 +2,18 @@ from abc import ABC, abstractmethod
 from pandas import DataFrame
 from typing import Dict, Type, Any, ClassVar
 
-import pandas as pd
-import numpy as np
-
 from .processor_base import ElementalProcessor
-from ..config import ModelConfig, MODEL_REGISTRY
-from ..models import BasePredictor, LinearRegressionPredictor, LinearClassificationPredictor
+from ..config import ModelConfig, ConfigLoader
+from ..registry import InstanceGenerator
+
+class BasePredictor(ABC):
+    def __init__(self, config: ModelConfig, args_dict: Dict[str, Any]) -> None:
+        self.config = config
+        self.args_dict = args_dict
+
+    @abstractmethod
+    def predict(self, data: DataFrame) -> DataFrame:
+        raise NotImplementedError("The predict method must be implemented in the subclass.")
 
 class BaseFitter(ElementalProcessor, ABC):
     name: ClassVar[Type]
@@ -26,46 +32,11 @@ class BaseFitter(ElementalProcessor, ABC):
     def step(self, data: DataFrame) -> BasePredictor:
         return self.fit(data)
 
-
-@MODEL_REGISTRY.register()
-class LinearRegressionFitter(BaseFitter):
-    name = "linear_regression"
-    predictor = LinearRegressionPredictor
-
-    def __init__(self, config: ModelConfig) -> None:
-        super().__init__(config)
-
-    def fit(self, data: DataFrame) -> BasePredictor:
-        x = data[self.config.input_variables].to_numpy()
-        y = data[self.config.pred_variables].to_numpy()
-
-        x_bias = np.hstack((np.ones((x.shape[0], 1)), x))
-
-        weights, _, _, _ = np.linalg.lstsq(x_bias, y)
-        args = {"weights" : weights}
-
-        return self.predictor(self.config, args)
-
-@MODEL_REGISTRY.register()
-class LinearClassificationFitter(BaseFitter):
-    name = "linear_classification"
-    predictor = LinearClassificationPredictor
-
-    def __init__(self, config: ModelConfig) -> None:
-        super().__init__(config)
-
-    def fit(self, data: DataFrame) -> DataFrame:
-        x = data[self.config.input_variables].to_numpy()
-        y = pd.get_dummies(data[self.config.pred_variables], dtype=int, prefix=self.config.pred_variables).to_numpy() * 2 - 1
-
-        x_bias = np.hstack((np.ones((x.shape[0], 1)), x))
-
-        weights, _, _, _ = np.linalg.lstsq(x_bias, y)
-        class_names = {var : data[var].unique() for var in self.config.pred_variables}
-        args = {
-            "weights" : weights,
-            "class_names": class_names
-        }
-
-        return self.predictor(self.config, args)
-
+class ModelRecoverer:
+    def __init__(self, recover_path: str):
+        self.recover_path = recover_path
+        self.model_config, self.args = ConfigLoader.recover_model_config(recover_path)
+    
+    def recover_model_predictor(self) -> BasePredictor:
+        predictor = InstanceGenerator.create_instance(self.model_config).predictor
+        return predictor(self.model_config, self.args)
