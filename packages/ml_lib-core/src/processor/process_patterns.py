@@ -3,8 +3,7 @@ import pandas as pd
 from typing import Any
 
 from .processor_base import Processor
-from .model_processor import ModelRecoverer
-from ..config import ProcessConfig, SourceModel, SourceData, InputConfig
+from ..config import ProcessConfig, SourceModel, SourceData, InputConfig, ConfigLoader
 from ..registry import InstanceGenerator
 
 class LinearProcessor(Processor):
@@ -38,8 +37,9 @@ class LinearProcessor(Processor):
                         self.data = pd.read_csv(file)
 
                 elif isinstance(step_config[0].process_config.source_data, SourceModel):
-                    recoverer = ModelRecoverer(input_file)
-                    self.data = recoverer.recover_model_predictor()
+                    model_config, args = ConfigLoader.recover_model_config(input_file)
+                    predictor = InstanceGenerator.create_instance(model_config).predictor
+                    self.data = predictor(model_config, args)
 
                 output = self.linear_process[-1].step(self.data)
                 process_config.pop(i)

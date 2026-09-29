@@ -3,8 +3,7 @@ from pandas import DataFrame
 from typing import Dict, Type, Any, ClassVar
 
 from .processor_base import ElementalProcessor
-from ..config import ModelConfig, ConfigLoader
-from ..registry import InstanceGenerator
+from ..config import ModelConfig
 
 class BasePredictor(ABC):
     def __init__(self, config: ModelConfig, args_dict: Dict[str, Any]) -> None:
@@ -31,12 +30,3 @@ class BaseFitter(ElementalProcessor, ABC):
     
     def step(self, data: DataFrame) -> BasePredictor:
         return self.fit(data)
-
-class ModelRecoverer:
-    def __init__(self, recover_path: str):
-        self.recover_path = recover_path
-        self.model_config, self.args = ConfigLoader.recover_model_config(recover_path)
-    
-    def recover_model_predictor(self) -> BasePredictor:
-        predictor = InstanceGenerator.create_instance(self.model_config).predictor
-        return predictor(self.model_config, self.args)

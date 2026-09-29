@@ -1,6 +1,6 @@
 from .processor_base import ElementalProcessor
 from .splitter_processor import BaseSplitter
-from .model_processor import BasePredictor, BaseFitter, ModelRecoverer
+from .model_processor import BasePredictor, BaseFitter
 from .process_patterns import LinearProcessor
 
 __all__ = [
