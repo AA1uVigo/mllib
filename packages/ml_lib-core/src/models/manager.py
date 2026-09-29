@@ -5,7 +5,7 @@ import pandas as pd
 
 from dataclasses import asdict
 
-from ..config import ConfigLoader, ProcessConfig, StepConfig, SourceData, InputConfig, ModelConfig
+from ..config import ConfigLoader, ProcessConfig, StepConfig, SourceData, SourceModel, InputConfig, ModelConfig, EvalConfig
 from ..processor import LinearProcessor, BasePredictor
 from ..data import DatasetManager
 
@@ -50,6 +50,38 @@ class ModelManager:
                 model_name=model_name
                 )
         )
+
+    def get_predictor_process_config(self, source_data: SourceData, source_model: SourceModel) -> ProcessConfig:
+        return ProcessConfig(
+            name = "Basic model predictor",
+            description = f"Process to obtain predictions from {source_data.name} source using the prefitted model {source_model.name}.",
+            source_data = [source_model],
+            objectives_config = [
+                (
+                    StepConfig(
+                        name = f"Input for {source_data.name} dataset",
+                        process_config = InputConfig(
+                            source_data=source_model
+                        )
+                    ),
+                    StepConfig(
+                        name = f"Model {source_model.name} fitter",
+                        process_config = EvalConfig(source_model),
+                        discard_after = False
+                    )
+                )
+            ]
+        )
+
+
+    def get_predictor_processor(self, source_data: SourceData, source_model: SourceModel) -> LinearProcessor:
+        return LinearProcessor(
+            self.get_predictor_process_config(
+                source_data=source_data,
+                source_model=source_model
+            )
+        )
+
 
     def save_model(self, predictor: BasePredictor, id: str) -> None:
         predictor_attributes = {

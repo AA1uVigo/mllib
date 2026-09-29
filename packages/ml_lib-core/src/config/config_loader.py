@@ -79,4 +79,3 @@ class ConfigLoader:
             configs = json.load(file)["fitted_model"]
 
         return ModelConfig(**configs["config"]), configs["args"]
-
