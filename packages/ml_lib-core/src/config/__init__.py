@@ -6,6 +6,7 @@ from .config_loader import ConfigLoader
 from .config_spliter import SplitConfig, SPLITTER_REGISTRY
 from .config_process import InputConfig, StepConfig, ProcessConfig
 from .config_model import ModelConfig, MODEL_REGISTRY
+from .config_eval import EvalConfig
 
 
 __all__=[
@@ -16,5 +17,6 @@ __all__=[
     "ProcessConfig",
     "SplitConfig",
     "ConfigLoader",
-    "ModelConfig"
+    "ModelConfig",
+    "EvalConfig"
 ]

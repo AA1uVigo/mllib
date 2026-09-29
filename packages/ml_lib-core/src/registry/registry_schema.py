@@ -1,7 +1,6 @@
 from typing import List, Dict, Iterator, TypeVar, Generic, Callable
 
 from ..config import BaseConfig
-from ..data import DatasetStructure
 ElementType = TypeVar("ElementType")
 
 class Registry(Generic[ElementType]):
@@ -45,3 +44,7 @@ class InstanceGenerator:
             pass
         registry = self.registries[config.family_name]
         return registry.create(config)
+
+
+GENERAL_REGISTRY = Registry("general")
+InstanceGenerator().add_registry(GENERAL_REGISTRY)

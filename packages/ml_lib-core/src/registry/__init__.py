@@ -1,6 +1,7 @@
-from .registry_schema import Registry, InstanceGenerator
+from .registry_schema import Registry, InstanceGenerator, GENERAL_REGISTRY
 
 __all__ = [
     "Registry",
-    "InstanceGenerator"
+    "InstanceGenerator",
+    "GENERAL_REGISTRY"
 ]
