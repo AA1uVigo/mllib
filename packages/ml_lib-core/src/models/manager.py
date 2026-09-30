@@ -66,7 +66,7 @@ class ModelManager:
                     ),
                     StepConfig(
                         name = f"Model {source_model.name} fitter",
-                        process_config = EvalConfig(source_model),
+                        process_config = EvalConfig(source=source_data),
                         discard_after = False
                     )
                 )

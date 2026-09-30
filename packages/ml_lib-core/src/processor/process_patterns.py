@@ -38,7 +38,7 @@ class LinearProcessor(Processor):
 
                 elif isinstance(step_config[0].process_config.source_data, SourceModel):
                     model_config, args = ConfigLoader.recover_model_config(input_file)
-                    predictor = InstanceGenerator.create_instance(model_config).predictor
+                    predictor = InstanceGenerator().create_instance(model_config).predictor
                     self.data = predictor(model_config, args)
 
                 output = self.linear_process[-1].step(self.data)

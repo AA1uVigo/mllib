@@ -4,7 +4,7 @@ from .processor_base import ElementalProcessor
 
 from ..registry import GENERAL_REGISTRY
 from ..config import EvalConfig
-from ..models import BasePredictor
+from .model_processor import BasePredictor
 
 @GENERAL_REGISTRY.register()
 class ModelEvaluator(ElementalProcessor):

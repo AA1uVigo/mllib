@@ -57,8 +57,9 @@ class LinearClassificationPredictor(BasePredictor):
         prediction_dict = {}
 
         for label, class_names in self._class_names.items():
-            prediction_array = prediction_one_hot[class_names].to_numpy()
-            prediction_dict[label + "_prediction"] = np.array(class_names)[np.argmax(prediction_array, axis=1).T].to_list()
+            aux_class_names = [name + "_prediction" for name in class_names]
+            prediction_array = prediction_one_hot[aux_class_names].to_numpy()
+            prediction_dict[label + "_prediction"] = np.array(class_names)[np.argmax(prediction_array, axis=1).T].tolist()
 
         prediction_class_name = DataFrame(prediction_dict)
        

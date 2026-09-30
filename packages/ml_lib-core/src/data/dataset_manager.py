@@ -5,7 +5,7 @@ from typing import Tuple, Dict
 from pandas import DataFrame
 from datetime import datetime
 
-from ..config import ConfigLoader, SourceData, InputConfig
+from ..config import ConfigLoader, SourceData, SourceModel, InputConfig
 from .dataset_structure import DatasetStructure
 from .metadata_schema import MetadataStructure
 
@@ -56,10 +56,10 @@ class DatasetManager:
                 labels=self.source_config.labels,
                 features=self.source_config.features
             )
-
-        elif subsplit_name in self.dataset_structure.dev_subsplit_list.keys():
+        else:
+            path = self.get_subplit_path(subsplit_name)
             return SourceData(
-                path=self.dataset_structure.dev_subsplit_list[subsplit_name] + f"/{transform}.csv",
+                path=path + f"/{transform}.csv",
                 name=subsplit_name,
                 description=f"{subsplit_name} set of {self.source_config.name}",
                 data_types=self.source_config.data_types,
@@ -67,15 +67,13 @@ class DatasetManager:
                 features=self.source_config.features
             )
 
-        elif subsplit_name in self.dataset_structure.tst_subsplit_list.keys():
-            return SourceData(
-                path=self.dataset_structure.tst_subsplit_list[subsplit_name] + f"/{transform}.csv",
-                name=subsplit_name,
-                description=f"{subsplit_name} set of {self.source_config.name}",
-                data_types=self.source_config.data_types,
-                labels=self.source_config.labels,
-                features=self.source_config.features
+    def get_model_source(self, fitted_model: str) -> SourceModel:
+            return SourceModel(
+                path=self.dataset_structure.fitted_models + f"/{fitted_model}.json",
+                name=fitted_model,
+                description=f"{fitted_model} predictor",
             )
+
 
     def get_input_config(self, subsplit_name: str, transform:str) -> InputConfig:
         return InputConfig(
@@ -92,24 +90,24 @@ class DatasetManager:
         source_dict = data_config_dict["source"]
         split_dict = data_config_dict["splits"]
 
-        #try:
-        return MetadataStructure(
-            name = source_dict["name"],
-            description = source_dict["description"],
-            source = source_dict["path"],
-            config_file = self.config_path,
-            structure = self.dataset_structure,
-            dev_subsplit_fraction = split_dict["dev_split_fraction"],
-            dev_subsplits = split_dict["dev_subsplits"],
-            tst_subsplits = split_dict["tst_subsplits"],
-            variables=source_dict["data_types"],
-            labels=source_dict["labels"],
-            features=source_dict["features"],
-            last_update = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        )
+        try:
+            return MetadataStructure(
+                name = source_dict["name"],
+                description = source_dict["description"],
+                source = source_dict["path"],
+                config_file = self.config_path,
+                structure = self.dataset_structure,
+                dev_subsplit_fraction = split_dict["dev_split_fraction"],
+                dev_subsplits = split_dict["dev_subsplits"],
+                tst_subsplits = split_dict["tst_subsplits"],
+                variables=source_dict["data_types"],
+                labels=source_dict["labels"],
+                features=source_dict["features"],
+                last_update = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            )
 
-        #except:
-        #   print("Error loading metadata configuration from file:", self.config_path)
+        except:
+           print("Error loading metadata configuration from file:", self.config_path)
 
     def get_dataset_structure(self) -> DatasetStructure:
         return self.dataset_structure
@@ -129,8 +127,15 @@ class DatasetManager:
     def get_metadata_file(self) -> str:
         return self.dataset_structure.metadata + "/metadata.json"
 
+    def get_subplit_path(self, subsplit: str) -> str:
+        if subsplit in self.dataset_structure.dev_subsplit_list.keys():
+            return self.dataset_structure.dev_subsplit_list[subsplit]
 
-    def save_splits(self, splits: Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]):
+        elif subsplit in self.dataset_structure.tst_subsplit_list.keys():
+            return self.dataset_structure.tst_subsplit_list[subsplit]
+
+
+    def save_splits(self, splits: Tuple[Tuple[DataFrame, Dict[str, DataFrame]], Tuple[DataFrame, Dict[str, DataFrame]]]):
         with open(self.dataset_structure.dev_split + "/base.csv", "w") as file:
             splits[0][0].to_csv(file, index=False)
         with open(self.dataset_structure.tst_split + "/base.csv", "w") as file:
@@ -142,3 +147,14 @@ class DatasetManager:
         for name, subsplit_data in splits[1][1].items():
             with open(self.dataset_structure.tst_subsplit_list[name] + "/base.csv", "w") as file:
                 subsplit_data.to_csv(file)
+
+    def save_transform(self, subsplit: str, dataframe: DataFrame, name: str) -> None:
+        if subsplit == "dev":
+            path=self.dataset_structure.dev_split + f"/{name}.csv"
+        elif subsplit == "test":
+            path=self.dataset_structure.tst_split + f"/{name}.csv"
+        else:
+            path = self.get_subplit_path(subsplit) + f"/{name}.csv"
+
+        with open(path, "w") as file:
+            dataframe.to_csv(file)
