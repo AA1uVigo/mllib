@@ -3,7 +3,9 @@ import json
 import pytest
 
 from src.cli import cli
-from src.processor import ModelRecoverer
+from src.config import ConfigLoader
+from src.processor import BasePredictor
+from src.registry import InstanceGenerator
 
 from .conftest import MODEL_NAME, read_metadata
 
@@ -74,6 +76,7 @@ def test_fit_saves_model_for_each_subset(runner, created_dataset, subset):
     models = fitted_models(created_dataset)
     assert len(models) == 1
     assert models[0].name.startswith(f"{MODEL_NAME}_")
+    assert models[0].suffix == ".json"
 
 
 def test_fit_default_subset_is_dev(runner, created_dataset):
@@ -104,11 +107,11 @@ def test_fit_saved_model_args(runner, created_dataset):
 
 def test_fit_saved_model_can_be_recovered(runner, created_dataset):
     run_fit(runner, created_dataset, "-s", "train", "-m", MODEL_NAME)
-    recoverer = ModelRecoverer(str(fitted_models(created_dataset)[0]))
+    model_config, args = ConfigLoader.recover_model_config(str(fitted_models(created_dataset)[0]))
 
-    predictor = recoverer.recover_model_predictor()
+    predictor = InstanceGenerator().create_instance(model_config).predictor(model_config, args)
 
-    assert predictor is not None
+    assert isinstance(predictor, BasePredictor)
 
 
 def test_fit_with_external_model_config(runner, created_dataset, config_dict, tmp_path):
