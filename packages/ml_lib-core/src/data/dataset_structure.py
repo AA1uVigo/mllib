@@ -13,6 +13,7 @@ class DatasetStructure:
     tst_subsplit     : str | None = None
     metadata         : str | None = None
     fitted_models    : str | None = None
+    metrics          : str | None = None
     dev_subsplit_list: Dict[str, str] = field(default_factory=dict)
     tst_subsplit_list: Dict[str, str] = field(default_factory=dict)
 
@@ -24,6 +25,7 @@ class DatasetStructure:
         self.tst_subsplit  = os.path.join(self.tst_split, "subsplits") if self.tst_subsplit is None else self.tst_subsplit
         self.metadata      = os.path.join(self.root_dir, "metadata") if self.metadata is None else self.metadata
         self.fitted_models = os.path.join(self.root_dir, "models") if self.fitted_models is None else self.fitted_models
+        self.metrics       = os.path.join(self.root_dir, "metrics") if self.metrics is None else self.metrics
 
     def add_subsplits(self, splits_dev: dict, splits_tst: dict) -> None:
         self.dev_subsplit_list = {name: os.path.join(self.dev_subsplit, name) for name in splits_dev.keys()}

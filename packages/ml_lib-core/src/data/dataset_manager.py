@@ -1,6 +1,8 @@
 import os
 import json
 
+import pandas as pd
+
 from typing import Tuple, Dict
 from pandas import DataFrame
 from datetime import datetime
@@ -28,6 +30,7 @@ class DatasetManager:
             os.makedirs(subsplit_dir, exist_ok=True)
         os.makedirs(self.dataset_structure.metadata, exist_ok=True)
         os.makedirs(self.dataset_structure.fitted_models, exist_ok=True)
+        os.makedirs(self.dataset_structure.metrics, exist_ok=True)
 
     def link_dataset(self) -> None:
         file_name = os.path.basename(self.source_config.path)
@@ -158,3 +161,23 @@ class DatasetManager:
 
         with open(path, "w") as file:
             dataframe.to_csv(file)
+
+    def save_metric(self, model_name: str, metric_name: str, set_name: str, transform_name: str, metric_value) -> None:
+
+        path = self.dataset_structure.metrics + "/metrics.csv"
+
+        try:
+            with open(path, "r") as file:
+                metrics_data = pd.read_csv(file)
+
+            metrics_data.loc[(set_name, metric_name), (transform_name, model_name)] = metric_value
+
+        except:
+            data = {
+                (set_name, metric_name): [metric_value],
+            }
+            index = pd.MultiIndex.from_tuples([(transform_name, model_name)], names=["set", "metric"])
+            metrics_data = DataFrame(data, index=index)
+
+        with open(path, "w") as file:
+            metrics_data.to_csv(file)
