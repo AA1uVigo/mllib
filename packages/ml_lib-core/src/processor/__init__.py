@@ -3,6 +3,7 @@ from .splitter_processor import BaseSplitter
 from .model_processor import BasePredictor, BaseFitter
 from .eval_processor import ModelEvaluator
 from .process_patterns import LinearProcessor
+from .eval_processor import BaseMetricEvaluator
 
 __all__ = [
     "ElementalProcessor", 
@@ -12,5 +13,6 @@ __all__ = [
     "BaseFitter",
     "LinearClassificationFitter",
     "LinearRegressionFitter",
-    "ModelEvaluator"
+    "ModelEvaluator",
+    "BaseMetricEvaluator"
 ]
