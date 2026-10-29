@@ -6,6 +6,7 @@ from .config_schema import SourceData
 from .config_process import InputConfig, ProcessConfig, StepConfig
 from .config_spliter import SplitConfig
 from .config_model import ModelConfig
+from .config_eval import MetricConfig
 
 class ConfigLoader:
     def get_split_config(config_path: str) -> SplitConfig:
@@ -79,3 +80,11 @@ class ConfigLoader:
             configs = json.load(file)["fitted_model"]
 
         return ModelConfig(**configs["config"]), configs["args"]
+
+    def get_metric_config(config_path: str) -> Dict[str, MetricConfig]:
+        with open(config_path, 'r') as file:
+            config_dict = json.load(file)["general_config"]["evaluation_config"]
+        try:
+            return {config_key: MetricConfig(**config_value) for config_key, config_value in config_dict.items()}
+        except:
+            print("Error loading metric configuration from file:", config_path)
