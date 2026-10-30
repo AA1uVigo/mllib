@@ -7,16 +7,16 @@ from typing import Tuple, Dict
 from pandas import DataFrame
 from datetime import datetime
 
-from ..config import ConfigLoader, SourceData, SourceModel, InputConfig
+from ..config import ConfigLoader, SourceData, SourceModel, InputConfig, SplitConfig
 from .dataset_structure import DatasetStructure
 from .metadata_schema import MetadataStructure
 
 class DatasetManager:
     def __init__(self, config_path: str, output_dir: str) -> None:
-        self.config_path = config_path
-        self.source_config = ConfigLoader.get_source_config(config_path)
-        self.split_config = ConfigLoader.get_split_config(config_path)
-        self.dataset_structure = DatasetStructure(output_dir)
+        self.config_path      : str = config_path
+        self.source_config    : SourceData = ConfigLoader.get_source_config(config_path)
+        self.split_config     : SplitConfig = ConfigLoader.get_split_config(config_path)
+        self.dataset_structure: DatasetStructure = DatasetStructure(output_dir)
         self.dataset_structure.add_subsplits(self.split_config.dev_subsplits, self.split_config.tst_subsplits)
         self.create_dirs()
 
@@ -103,6 +103,8 @@ class DatasetManager:
                 dev_subsplit_fraction = split_dict["dev_split_fraction"],
                 dev_subsplits = split_dict["dev_subsplits"],
                 tst_subsplits = split_dict["tst_subsplits"],
+                transforms ={split : ["base"] for split in split_dict["dev_subsplits"].values() + split_dict["tst_subsplits"].values()},
+                predictions = {split : [] for split in split_dict["dev_subsplits"].values() + split_dict["tst_subsplits"].values()},
                 variables=source_dict["data_types"],
                 labels=source_dict["labels"],
                 features=source_dict["features"],

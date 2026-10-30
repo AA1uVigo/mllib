@@ -13,9 +13,12 @@ class MetadataStructure:
     dev_subsplit_fraction: float
     dev_subsplits: Dict[str, float]
     tst_subsplits: Dict[str, float]
+    transforms : Dict[str, List[str]]
+    predictions: Dict[str, List[str]]
     variables  : Dict[str, str]
     labels     : List[str]
     features   : List[str]
+    fitted_models: List[str] = []
     last_update: str = "Not created yet"
 
 #    def __post_init__(self) -> None:
