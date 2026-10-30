@@ -5,6 +5,7 @@ from datetime import datetime
 from .data import DatasetManager, MetadataManager
 from .models import ModelManager
 from .splitters import SplitterManager
+from .evaluation import MetricManager
 
 def recover_dataset_and_metadata_manager(path):
     metadata_path = path + "/metadata/metadata.json"
@@ -58,7 +59,9 @@ def fit(dataset_dir, model_config, subset, transform, model):
     source = dataset_manager.get_subsplit_source(subset, transform)
     fitter = model_manager.get_fitter_processor(source, model)
     fitted_model = fitter.process()
-    model_manager.save_model(fitted_model, model + "_" + datetime.now().strftime('%Y-%m-%d_%H:%M:%S') + ".json")
+    name = model + "_" + datetime.now().strftime('%Y-%m-%d_%H:%M:%S')
+    model_manager.save_model(fitted_model, name + ".json")
+    metadata_manager.add_fitted_model(name)
     metadata_manager.save_metadata()
 
 @cli.command()
@@ -77,4 +80,28 @@ def predict(dataset_dir, subset, transform, model):
     source_model = dataset_manager.get_model_source(model)
     predictor = model_manager.get_predictor_processor(source_data, source_model)
     predictions = predictor.process()
-    dataset_manager.save_transform(subset, predictions, f"prediction_{transform}_{model}")
+    name = f"prediction_{transform}_{model}"
+    dataset_manager.save_transform(subset, predictions, name)
+    metadata_manager.add_prediction(subset, name)
+    metadata_manager.save_metadata()
+
+@cli.command()
+@click.argument("dataset-dir", type=click.Path(exists=True))
+@click.option("-s", "--subset")
+@click.option("-t", "--transform")
+@click.option("-m", "--metric")
+def evaluate(dataset_dir, subset, transform, metric):
+    dataset_manager, metadata_manager = recover_dataset_and_metadata_manager(dataset_dir)
+    metric_manager = MetricManager(metadata_manager.get_config_file(), dataset_manager)
+
+    click.echo(f"Dataset: {metadata_manager.get_dataset_name()}")
+    click.echo(f"Description: {metadata_manager.get_dataset_description()}")
+
+    source_data = dataset_manager.get_subsplit_source(subset, transform)
+    metric_evaluator = metric_manager.get_metric_evaluator(source_data, metric)
+    metric_value = metric_evaluator.process()
+    click.echo(f"Metric {metric} value: {metric_value}")
+
+    name_model = metadata_manager.string_model_name(transform)
+    name_subsplit, name_transform = metadata_manager.string_transform(transform)
+    dataset_manager.save_metric(name_model, metric, name_subsplit, name_transform, metric_value)

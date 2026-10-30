@@ -39,6 +39,9 @@ class MetadataManager:
         if model_name not in self.metadata.fitted_models:
             self.metadata.fitted_models.append(model_name)
 
+    def add_prediction(self, subset: str, prediction_name: str) -> None:
+        self.metadata.predictions[subset].append(prediction_name)
+
     def string_subsplit(self, string: str) -> str:
         for subsplit in self.metadata.dev_subsplits:
             if subsplit in string:

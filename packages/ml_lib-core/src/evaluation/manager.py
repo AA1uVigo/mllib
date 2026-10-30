@@ -8,11 +8,11 @@ class MetricManager:
     def __init__(self, config_path: str, dataset_manager: DatasetManager) -> None:
         self.config_path = config_path
         self.dataset_manager = dataset_manager
-        self.model_config = ConfigLoader.get_metric_config(config_path)
+        self.metric_config = ConfigLoader.get_metric_config(config_path)
 
     def get_metric_config(self, metric_name: str) -> MetricConfig:
         try:
-            return self.model_config[metric_name]
+            return self.metric_config[metric_name]
         except:
             print("Requested metric configuration not defined")
 
