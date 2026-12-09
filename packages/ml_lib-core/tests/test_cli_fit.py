@@ -68,7 +68,7 @@ def test_fit_prints_dataset_info(runner, created_dataset):
     assert "Description: Hyperspectral imaging samples of crop leaves" in result.output
 
 
-@pytest.mark.parametrize("subset", ["dev", "train", "validation", "test"])
+@pytest.mark.parametrize("subset", ["full_dev", "train", "validation", "test", "full_test"])
 def test_fit_saves_model_for_each_subset(runner, created_dataset, subset):
     result = run_fit(runner, created_dataset, "-s", subset, "-m", MODEL_NAME)
 
@@ -79,7 +79,7 @@ def test_fit_saves_model_for_each_subset(runner, created_dataset, subset):
     assert models[0].suffix == ".json"
 
 
-def test_fit_default_subset_is_dev(runner, created_dataset):
+def test_fit_default_subset_is_full_dev(runner, created_dataset):
     result = run_fit(runner, created_dataset, "-m", MODEL_NAME)
 
     assert result.exit_code == 0, result.output

@@ -1,9 +1,9 @@
 {
-"general_config": {
+    "general_config": {
         "data_config": {
             "name": "hsi_crop_dataset",
             "source": {
-                "path": "data/raw/hsi_crop_dataset.csv",
+                "path": "examples/dataset.csv",
                 "name": "HSI Crop Dataset",
                 "description": "Hyperspectral imaging samples of crop leaves used for disease classification.",
                 "data_types": {
@@ -13,28 +13,53 @@
                     "band_750nm": "float",
                     "band_850nm": "float",
                     "label": "string"
-                }
+                },
+                "labels": [
+                    "label"
+                ],
+                "features": [
+                    "band_450nm",
+                    "band_550nm",
+                    "band_650nm",
+                    "band_750nm",
+                    "band_850nm"
+                ]
             },
-            "labels": [
-                "label"
-            ],
-            "features": [
-                "band_450nm",
-                "band_550nm",
-                "band_650nm",
-                "band_750nm",
-                "band_850nm"
-            ],
             "splits": {
                 "name": "random",
                 "dev_split_fraction": 0.8,
                 "dev_subsplits": {
-                    "train": 0.75,
-                    "validation": 0.25
+                    "train": 0.625,
+                    "validation": 0.375
                 },
                 "tst_subsplits": {
                     "test": 1.0
                 }
+            }
+        },
+        "model_config": {
+            "linear_classification_ex": {
+                "name": "linear_classification",
+                "model_params": {},
+                "input_variables": [
+                    "band_450nm",
+                    "band_550nm",
+                    "band_650nm",
+                    "band_750nm",
+                    "band_850nm"
+                ],
+                "pred_variables": [
+                    "label"
+                ],
+                "fit_sets": [
+                    "train"
+                ]
+            }
+        },
+        "evaluation_config": {
+            "accuracy_metric": {
+                "name": "accuracy",
+                "eval_variable": "label"
             }
         }
     }

@@ -7,8 +7,7 @@ from click.testing import CliRunner
 
 from src.cli import cli
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-EXAMPLE_DIR = REPO_ROOT / ".vscode"
+EXAMPLE_DIR = Path(__file__).resolve().parents[1] / "examples"
 EXAMPLE_CSV = EXAMPLE_DIR / "dataset.csv"
 EXAMPLE_CONFIG = EXAMPLE_DIR / "dataset_config.example.json"
 

@@ -6,12 +6,13 @@ from src.cli import cli
 from .conftest import MODEL_NAME
 
 CLASSES = {"Class1", "Class2", "Class3"}
-SUBSET_ROWS = {"dev": 24, "train": 15, "validation": 9, "test": 6}
+SUBSET_ROWS = {"full_dev": 24, "train": 15, "validation": 9, "test": 6, "full_test": 6}
 SUBSET_DIRS = {
-    "dev": "dev_split",
+    "full_dev": "dev_split",
     "train": "dev_split/subsplits/train",
     "validation": "dev_split/subsplits/validation",
-    "test": "tst_split",
+    "test": "tst_split/subsplits/test",
+    "full_test": "tst_split",
 }
 
 
@@ -88,7 +89,7 @@ def test_predict_prints_dataset_info(runner, created_dataset, fitted_model):
     assert "Description: Hyperspectral imaging samples of crop leaves" in result.output
 
 
-@pytest.mark.parametrize("subset", ["dev", "train", "validation", "test"])
+@pytest.mark.parametrize("subset", ["full_dev", "train", "validation", "test", "full_test"])
 def test_predict_saves_predictions_for_each_subset(runner, created_dataset, fitted_model, subset):
     result = run_predict(runner, created_dataset, "-s", subset, "-m", fitted_model)
 
@@ -97,22 +98,22 @@ def test_predict_saves_predictions_for_each_subset(runner, created_dataset, fitt
     assert len(prediction_files(created_dataset)) == 1
 
 
-def test_predict_default_subset_is_dev(runner, created_dataset, fitted_model):
+def test_predict_default_subset_is_full_dev(runner, created_dataset, fitted_model):
     result = run_predict(runner, created_dataset, "-m", fitted_model)
 
     assert result.exit_code == 0, result.output
-    assert prediction_file(created_dataset, "dev", fitted_model).is_file()
+    assert prediction_file(created_dataset, "full_dev", fitted_model).is_file()
 
 
 def test_predict_dev_and_test_do_not_overwrite_each_other(runner, created_dataset, fitted_model):
-    run_predict(runner, created_dataset, "-s", "dev", "-m", fitted_model)
-    run_predict(runner, created_dataset, "-s", "test", "-m", fitted_model)
+    run_predict(runner, created_dataset, "-s", "full_dev", "-m", fitted_model)
+    run_predict(runner, created_dataset, "-s", "full_test", "-m", fitted_model)
 
-    assert len(read_predictions(prediction_file(created_dataset, "dev", fitted_model))) == SUBSET_ROWS["dev"]
-    assert len(read_predictions(prediction_file(created_dataset, "test", fitted_model))) == SUBSET_ROWS["test"]
+    assert len(read_predictions(prediction_file(created_dataset, "full_dev", fitted_model))) == SUBSET_ROWS["full_dev"]
+    assert len(read_predictions(prediction_file(created_dataset, "full_test", fitted_model))) == SUBSET_ROWS["full_test"]
 
 
-@pytest.mark.parametrize("subset", ["dev", "train", "validation", "test"])
+@pytest.mark.parametrize("subset", ["full_dev", "train", "validation", "test", "full_test"])
 def test_predict_keeps_one_row_per_sample(runner, created_dataset, fitted_model, subset):
     run_predict(runner, created_dataset, "-s", subset, "-m", fitted_model)
 
