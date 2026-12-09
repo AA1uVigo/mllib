@@ -1,5 +1,5 @@
 from typing import Dict, List
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .dataset_structure import DatasetStructure
 
@@ -18,7 +18,7 @@ class MetadataStructure:
     variables  : Dict[str, str]
     labels     : List[str]
     features   : List[str]
-    fitted_models: List[str] = []
+    fitted_models: List[str] = field(default_factory=list)
     last_update: str = "Not created yet"
 
 #    def __post_init__(self) -> None:

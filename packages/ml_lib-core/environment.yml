@@ -2,6 +2,7 @@ name: mllibenv
 channels:
   - conda-forge
 dependencies:
+  - numpy
   - pandas
   - click
   - pytest

@@ -16,6 +16,6 @@ class AccuracyEvaluator(BaseMetricEvaluator):
     def measure_metric(self, data: DataFrame) -> float:
         var = self.config.eval_variable
         y_true = data[var].to_numpy()
-        y_pred = data[var + "_pred"].to_numpy()
+        y_pred = data[var + "_prediction"].to_numpy()
 
         return np.mean(y_true == y_pred)

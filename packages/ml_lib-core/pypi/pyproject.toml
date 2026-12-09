@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aa1mllib-core"
+version = "0.0.3"
+description = "Reproducible, config-driven machine-learning experiments on tabular datasets from the command line."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Alejandro Saavedra Mejuto" }
+]
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "pandas",
+  "click"
+]
+keywords = ["machine-learning", "cli", "experiments", "tabular-data", "hyperspectral"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+
+[project.urls]
+Repository = "https://github.com/AA1uVigo/mllib"
+Issues = "https://github.com/AA1uVigo/mllib/issues"
+
+[project.scripts]
+mllib = "mllib.core.cli:cli"
+
+[project.optional-dependencies]
+test = [
+  "pytest"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["mllib.core*"]
+exclude = ["*__pycache__*"]
+namespaces = true

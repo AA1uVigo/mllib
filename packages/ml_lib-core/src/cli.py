@@ -17,13 +17,16 @@ def recover_dataset_and_metadata_manager(path):
 
 
 @click.group()
+@click.version_option(package_name="aa1mllib-core", prog_name="mllib")
 def cli():
+    """mllib: config-driven machine-learning experiments on tabular datasets."""
     pass
 
 @cli.command()
 @click.argument("config-file", type=click.Path(exists=True))
 @click.argument("output-dir", type=click.Path())
 def create(config_file, output_dir):
+    """Create a dataset directory from CONFIG_FILE: link the source data and generate the splits."""
     click.echo(f"Loading configuration from: {config_file}")
     dataset_manager = DatasetManager(config_file, output_dir)
     dataset_manager.create_dirs()
@@ -41,10 +44,11 @@ def create(config_file, output_dir):
 @cli.command()
 @click.argument("dataset-dir", type=click.Path(exists=True))
 @click.option("-c", "--model-config", type=click.Path(exists=True), default=None)
-@click.option("-s", "--subset", default="dev")
+@click.option("-s", "--subset", default="full_dev")
 @click.option("-t", "--transform", default="base")
 @click.option("-m", "--model")
 def fit(dataset_dir, model_config, subset, transform, model):
+    """Fit MODEL on a subset of DATASET_DIR and save it under models/."""
     dataset_manager, metadata_manager = recover_dataset_and_metadata_manager(dataset_dir)
 
     if model_config:
@@ -66,10 +70,11 @@ def fit(dataset_dir, model_config, subset, transform, model):
 
 @cli.command()
 @click.argument("dataset-dir", type=click.Path(exists=True))
-@click.option("-s", "--subset", default="dev")
+@click.option("-s", "--subset", default="full_dev")
 @click.option("-t", "--transform", default="base")
 @click.option("-m", "--model")
 def predict(dataset_dir, subset, transform, model):
+    """Predict a subset of DATASET_DIR with a fitted MODEL and save the predictions."""
     dataset_manager, metadata_manager = recover_dataset_and_metadata_manager(dataset_dir)
     model_manager = ModelManager(metadata_manager.get_config_file(), dataset_manager)
 
@@ -87,10 +92,11 @@ def predict(dataset_dir, subset, transform, model):
 
 @cli.command()
 @click.argument("dataset-dir", type=click.Path(exists=True))
-@click.option("-s", "--subset")
-@click.option("-t", "--transform")
-@click.option("-m", "--metric")
+@click.option("-s", "--subset", default="full_dev")
+@click.option("-t", "--transform", required=True)
+@click.option("-m", "--metric", required=True)
 def evaluate(dataset_dir, subset, transform, metric):
+    """Evaluate METRIC on a predictions file and record it in metrics/metrics.csv."""
     dataset_manager, metadata_manager = recover_dataset_and_metadata_manager(dataset_dir)
     metric_manager = MetricManager(metadata_manager.get_config_file(), dataset_manager)
 
@@ -103,5 +109,4 @@ def evaluate(dataset_dir, subset, transform, metric):
     click.echo(f"Metric {metric} value: {metric_value}")
 
     name_model = metadata_manager.string_model_name(transform)
-    name_subsplit, name_transform = metadata_manager.string_transform(transform)
-    dataset_manager.save_metric(name_model, metric, name_subsplit, name_transform, metric_value)
+    metric_manager.save_metric(name_model, metric, subset, transform, metric_value)

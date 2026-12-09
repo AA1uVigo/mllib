@@ -40,7 +40,7 @@ class DatasetManager:
 
 
     def get_subsplit_source(self, subsplit_name: str, transform: str) -> SourceData:
-        if subsplit_name == "dev":
+        if subsplit_name == "full_dev":
             return SourceData(
                 path=self.dataset_structure.dev_split + f"/{transform}.csv",
                 name="dev",
@@ -50,7 +50,7 @@ class DatasetManager:
                 features=self.source_config.features
             )
 
-        elif subsplit_name == "test":
+        elif subsplit_name == "full_test":
             return SourceData(
                 path=self.dataset_structure.tst_split + f"/{transform}.csv",
                 name="test",
@@ -59,6 +59,7 @@ class DatasetManager:
                 labels=self.source_config.labels,
                 features=self.source_config.features
             )
+
         else:
             path = self.get_subplit_path(subsplit_name)
             return SourceData(
@@ -93,6 +94,8 @@ class DatasetManager:
         source_dict = data_config_dict["source"]
         split_dict = data_config_dict["splits"]
 
+        subsplits = list(split_dict["dev_subsplits"]) + list(split_dict["tst_subsplits"]) + ["full_dev", "full_test"]
+
         try:
             return MetadataStructure(
                 name = source_dict["name"],
@@ -103,8 +106,8 @@ class DatasetManager:
                 dev_subsplit_fraction = split_dict["dev_split_fraction"],
                 dev_subsplits = split_dict["dev_subsplits"],
                 tst_subsplits = split_dict["tst_subsplits"],
-                transforms ={split : ["base"] for split in split_dict["dev_subsplits"].values() + split_dict["tst_subsplits"].values()},
-                predictions = {split : [] for split in split_dict["dev_subsplits"].values() + split_dict["tst_subsplits"].values()},
+                transforms = {split : ["base"] for split in subsplits},
+                predictions = {split : [] for split in subsplits},
                 variables=source_dict["data_types"],
                 labels=source_dict["labels"],
                 features=source_dict["features"],
@@ -133,7 +136,13 @@ class DatasetManager:
         return self.dataset_structure.metadata + "/metadata.json"
 
     def get_subplit_path(self, subsplit: str) -> str:
-        if subsplit in self.dataset_structure.dev_subsplit_list.keys():
+        if subsplit == "full_dev":
+            return self.dataset_structure.dev_split
+
+        elif subsplit == "full_test":
+            return self.dataset_structure.tst_split
+
+        elif subsplit in self.dataset_structure.dev_subsplit_list.keys():
             return self.dataset_structure.dev_subsplit_list[subsplit]
 
         elif subsplit in self.dataset_structure.tst_subsplit_list.keys():
@@ -154,9 +163,9 @@ class DatasetManager:
                 subsplit_data.to_csv(file)
 
     def save_transform(self, subsplit: str, dataframe: DataFrame, name: str) -> None:
-        if subsplit == "dev":
+        if subsplit == "full_dev":
             path=self.dataset_structure.dev_split + f"/{name}.csv"
-        elif subsplit == "test":
+        elif subsplit == "full_test":
             path=self.dataset_structure.tst_split + f"/{name}.csv"
         else:
             path = self.get_subplit_path(subsplit) + f"/{name}.csv"
@@ -166,20 +175,21 @@ class DatasetManager:
 
     def save_metric(self, model_name: str, metric_name: str, set_name: str, transform_name: str, metric_value) -> None:
 
-        path = self.dataset_structure.metrics + "/metrics.csv"
+        path = self.get_metrics_file()
 
-        try:
-            with open(path, "r") as file:
-                metrics_data = pd.read_csv(file)
+        if os.path.exists(path):
+            metrics_data = pd.read_csv(path, index_col=[0, 1], header=[0, 1])
+        else:
+            metrics_data = DataFrame(
+                index=pd.MultiIndex.from_tuples([], names=["set", "metric"]),
+                columns=pd.MultiIndex.from_tuples([], names=["transform", "model"]),
+                dtype=float,
+            )
 
-            metrics_data.loc[(set_name, metric_name), (transform_name, model_name)] = metric_value
-
-        except:
-            data = {
-                (set_name, metric_name): [metric_value],
-            }
-            index = pd.MultiIndex.from_tuples([(transform_name, model_name)], names=["set", "metric"])
-            metrics_data = DataFrame(data, index=index)
+        metrics_data.loc[(set_name, metric_name), (transform_name, model_name)] = metric_value
 
         with open(path, "w") as file:
             metrics_data.to_csv(file)
+
+    def get_metrics_file(self) -> str:
+        return self.dataset_structure.metrics + "/metrics.csv"

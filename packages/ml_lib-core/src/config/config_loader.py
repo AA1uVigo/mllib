@@ -84,6 +84,7 @@ class ConfigLoader:
     def get_metric_config(config_path: str) -> Dict[str, MetricConfig]:
         with open(config_path, 'r') as file:
             config_dict = json.load(file)["general_config"]["evaluation_config"]
+
         try:
             return {config_key: MetricConfig(**config_value) for config_key, config_value in config_dict.items()}
         except:

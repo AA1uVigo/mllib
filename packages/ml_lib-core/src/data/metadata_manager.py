@@ -42,21 +42,7 @@ class MetadataManager:
     def add_prediction(self, subset: str, prediction_name: str) -> None:
         self.metadata.predictions[subset].append(prediction_name)
 
-    def string_subsplit(self, string: str) -> str:
-        for subsplit in self.metadata.dev_subsplits:
-            if subsplit in string:
-                return subsplit
-        for subsplit in self.metadata.tst_subsplits:
-            if subsplit in string:
-                return subsplit
-
     def string_model_name(self, string: str) -> str:
         for model in self.metadata.fitted_models:
             if model in string:
                 return model
-
-    def string_transform(self, string: str) -> str:
-        for split, transforms in self.metadata.transforms.items():
-            for transform in transforms:
-                if transform in string:
-                    return split, transform

@@ -11,10 +11,9 @@ class MetricManager:
         self.metric_config = ConfigLoader.get_metric_config(config_path)
 
     def get_metric_config(self, metric_name: str) -> MetricConfig:
-        try:
-            return self.metric_config[metric_name]
-        except:
-            print("Requested metric configuration not defined")
+        if metric_name not in self.metric_config:
+            raise KeyError(f"Metric '{metric_name}' is not defined in the evaluation configuration")
+        return self.metric_config[metric_name]
 
     def get_metric_process_config(self, source_data: SourceData, metric_name: str) -> ProcessConfig:
         return ProcessConfig(
