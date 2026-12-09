@@ -2,7 +2,7 @@ name: mllibenv
 channels:
   - conda-forge
 dependencies:
-  - numpy
-  - pandas
-  - click
-  - pytest
+  - numpy=2.5.2
+  - pandas=3.0.5
+  - click=8.4.2
+  - pytest=9.1.1

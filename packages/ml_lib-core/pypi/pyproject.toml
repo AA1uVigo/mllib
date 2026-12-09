@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aa1mllib-core"
-version = "0.0.3"
+version = "0.0.4"
 description = "Reproducible, config-driven machine-learning experiments on tabular datasets from the command line."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -14,9 +14,9 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-  "numpy",
-  "pandas",
-  "click"
+  "numpy>=2.5.2",
+  "pandas>=3.0.5",
+  "click>=8.4.2"
 ]
 keywords = ["machine-learning", "cli", "experiments", "tabular-data", "hyperspectral"]
 classifiers = [
@@ -37,7 +37,7 @@ mllib = "mllib.core.cli:cli"
 
 [project.optional-dependencies]
 test = [
-  "pytest"
+  "pytest>=9.1.1"
 ]
 
 [tool.setuptools.packages.find]
