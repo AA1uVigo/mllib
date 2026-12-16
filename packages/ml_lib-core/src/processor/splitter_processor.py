@@ -16,8 +16,8 @@ class BaseSplitter(ElementalProcessor):
         pass
 
     @abstractmethod
-    def _generate_subsplits(self, data: DataFrame, subsplits: Dict[float]) -> Dict[DataFrame]:
+    def _generate_subsplits(self, data: DataFrame, subsplits: Dict[str, float]) -> Dict[str, DataFrame]:
         pass
 
-    def step(self, data: DataFrame) -> Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]:
+    def step(self, data: DataFrame) -> Tuple[Tuple[DataFrame, Dict[str, DataFrame]], Tuple[DataFrame, Dict[str, DataFrame]]]:
         return self.split(data)

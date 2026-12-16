@@ -1,0 +1,13 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["packages/ml_lib-core"]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
