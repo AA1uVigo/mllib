@@ -32,3 +32,17 @@ jobs:
       - name: Test
         working-directory: packages/ml_lib-core
         run: python -m pytest
+
+  lint:
+    # Style and common mistakes in the code of every package, with the rules of ruff.toml
+    name: ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install ruff
+      - name: Lint
+        run: ruff check packages
