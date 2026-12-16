@@ -10,7 +10,7 @@ readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 authors = [
-  { name = "Alejandro Saavedra Mejuto" }
+  { name = "Alejandro Saavedra Mejuto" },
   { name = "Adan Gonzalez Rodriguez" }
 ]
 requires-python = ">=3.12"
