@@ -12,7 +12,7 @@ class RandomSplitter(BaseSplitter):
     def __init__(self, split_config: SplitConfig) -> None:
         super().__init__(split_config)
 
-    def split(self, data: DataFrame) -> Tuple[Tuple[DataFrame, Dict[DataFrame]], Tuple[DataFrame, Dict[DataFrame]]]:
+    def split(self, data: DataFrame) -> Tuple[Tuple[DataFrame, Dict[str, DataFrame]], Tuple[DataFrame, Dict[str, DataFrame]]]:
         dev_fraction = self.config.dev_split_fraction
         dev_data = data.sample(frac=dev_fraction, random_state=42)
         tst_data = data.drop(dev_data.index)
